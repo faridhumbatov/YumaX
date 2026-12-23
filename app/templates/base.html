@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}YumaX — Avtoyuma Növbə və Canlı Boks Sistemi{% endblock %}</title>
+  <link rel="stylesheet" href="/static/css/style.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="/" class="brand">
+        <span class="brand-mark">YX</span>
+        <span>YumaX</span>
+        <span class="brand-sub">Canlı boks və növbə</span>
+      </a>
+
+      <nav class="nav-links">
+        <a href="/" class="nav-link {% if request.url.path == '/' %}active{% endif %}">Avtoyumalar</a>
+        <a href="/owner" class="nav-link {% if request.url.path.startswith('/owner') %}active{% endif %}">Sahibkar Paneli</a>
+        <a href="/health" class="nav-link" target="_blank">/health</a>
+        <a href="/docs" class="nav-link" target="_blank">API Docs</a>
+      </nav>
+
+      <form action="/tickets/lookup" method="get" class="ticket-lookup-form">
+        <input type="text" name="code" placeholder="Bilet: YX-101" aria-label="Bilet kodu" />
+        <button type="submit" class="btn btn-sm">Yoxla</button>
+      </form>
+    </div>
+  </header>
+
+  <main>
+    <div class="container">
+      {% block content %}{% endblock %}
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>YumaX — Bakı və Abşeron avtoyuma növbə idarəetmə tətbiqi</span>
+      <span>Semestr layihəsi • Fərid, Rəsul, Hikmət</span>
+    </div>
+  </footer>
+
+  <script src="/static/js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+{% block title %}Bilet {% if ticket %}{{ ticket.ticket_code }}{% endif %} — YumaX{% endblock %}
+
+{% block content %}
+<div style="margin-bottom: 14px;">
+  <a href="/">← Avtoyuma siyahısına qayıt</a>
+</div>
+
+{% if msg %}
+  <div class="alert alert-success">{{ msg }}</div>
+{% endif %}
+{% if err %}
+  <div class="alert alert-error">{{ err }}</div>
+{% endif %}
+
+{% if not ticket %}
+  <div class="card">
+    <h1 class="page-title">Bilet tapılmadı</h1>
+    <p style="color: var(--text-muted);">{{ error_message }}</p>
+    <a href="/" class="btn btn-primary">Əsas səhifəyə keç</a>
+  </div>
+{% else %}
+  <div class="two-col">
+    <section class="card">
+      <div class="ticket-hero">
+        <div>
+          <span class="stat-label">Unikal Bilet Kodu</span>
+          <div class="ticket-code-big mono">{{ ticket.ticket_code }}</div>
+        </div>
+        <span class="badge badge-{{ ticket.status|lower }}" style="font-size: 0.92rem; padding: 6px 14px;">
+          {{ ticket.status_label }} ({{ ticket.status }})
+        </span>
+      </div>
+
+      <div class="kv-grid">
+        <div class="kv-item">
+          <span class="stat-label">Avtoyuma</span>
+          <strong><a href="/carwashes/{{ carwash.id }}">{{ carwash.name }}</a></strong>
+          <div style="font-size: 0.82rem; color: var(--text-muted);">{{ carwash.district }} • {{ carwash.address }}</div>
+        </div>
+        <div class="kv-item">
+          <span class="stat-label">Seçilmiş Boks</span>
+          <strong>{{ bay.label if bay else ('Boks #' ~ ticket.bay_id) }}</strong>
+          <div style="font-size: 0.82rem; color: var(--text-muted);">Gəliş saatı: {{ ticket.slot_time.strftime('%d.%m.%Y %H:%M') }}</div>
+        </div>
+        <div class="kv-item">
+          <span class="stat-label">Maşın və Xidmət</span>
+          <strong>{{ ticket.vehicle_type }} — {{ ticket.service_name }}</strong>
+          <div style="font-size: 0.82rem; color: var(--text-muted);">Müddət: {{ ticket.duration_minutes }} dəq • Qiymət: {{ ticket.price_azn }} AZN</div>
+        </div>
+        <div class="kv-item">
+          <span class="stat-label">Sürücü və Nömrə</span>
+          <strong>{{ ticket.driver_name }} (<span class="mono">{{ ticket.plate_number }}</span>)</strong>
+          <div style="font-size: 0.82rem; color: var(--text-muted);">{{ ticket.driver_phone }}</div>
+        </div>
+      </div>
+
+      <div style="display:flex; flex-wrap:wrap; gap:10px; margin-top: 18px;">
+        <a href="{{ carwash.tel_url }}" class="btn btn-sm">Avtoyumaya zəng et</a>
+        <a href="{{ carwash.whatsapp_url }}" target="_blank" rel="noopener" class="btn btn-sm btn-whatsapp">WhatsApp-dan yaz</a>
+        {% if ticket.status == 'WAITING' %}
+          <form method="post" action="/tickets/{{ ticket.ticket_code }}/cancel" style="margin-left: auto;">
+            <button type="submit" class="btn btn-sm btn-danger">Rezervasiyanı ləğv et</button>
+          </form>
+        {% endif %}
+      </div>
+    </section>
+
+    <aside class="card">
+      <h2 class="card-title">Xidmət Qiymətləndirməsi</h2>
+      {% if existing_review %}
+        <div class="review-item">
+          <div class="review-head">
+            <strong>{{ existing_review.author_name }}</strong>
+            <span class="stars">{{ "★" * existing_review.rating }}{{ "☆" * (5 - existing_review.rating) }}</span>
+          </div>
+          <p style="margin: 0;">{{ existing_review.comment or "Şərh yazılmayıb." }}</p>
+          <div style="font-size: 0.78rem; color: var(--text-muted); margin-top: 6px;">
+            Təsdiqlənmiş rəy qeydə alınıb ({{ existing_review.created_at.strftime('%d.%m.%Y %H:%M') }}).
+          </div>
+        </div>
+      {% elif ticket.status == 'COMPLETED' %}
+        <p style="font-size: 0.88rem; color: var(--text-muted); margin-top: 0;">
+          Yuma tamamlandı. Avtoyumanı 1–5 ulduz arası qiymətləndirə və qısa rəy yaza bilərsiniz.
+        </p>
+        <form method="post" action="/tickets/{{ ticket.ticket_code }}/review" class="form-stack">
+          <div class="field">
+            <label for="rating">Xal (1–5 ulduz)</label>
+            <select id="rating" name="rating" required>
+              <option value="5">5 ulduz — Əla</option>
+              <option value="4">4 ulduz — Yaxşı</option>
+              <option value="3">3 ulduz — Normal</option>
+              <option value="2">2 ulduz — Zəif</option>
+              <option value="1">1 ulduz — Çox zəif</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="comment">Qısa rəy</label>
+            <textarea id="comment" name="comment" rows="3" placeholder="Xidmət haqqında fikriniz..."></textarea>
+          </div>
+          <button type="submit" class="btn btn-green">Rəyi təsdiqlə</button>
+        </form>
+      {% else %}
+        <p style="font-size: 0.9rem; color: var(--text-muted); margin-top: 0;">
+          Rəy və ulduz xalı yalnız bilet <strong>Tamamlandı (COMPLETED)</strong> statusuna keçdikdən sonra aktivləşir.
+        </p>
+        <div class="stat-box">
+          <span class="stat-label">Avtoyumada cari təxmini gözləmə</span>
+          <span class="stat-value">{{ snapshot.effective_wait_minutes | wait_fmt }}</span>
+        </div>
+      {% endif %}
+    </aside>
+  </div>
+{% endif %}
+{% endblock %}

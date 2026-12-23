@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+{% block title %}YumaX — Avtoyumalar və Canlı Növbə{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Avtoyumalar və Canlı Boks Vəziyyəti</h1>
+    <p class="page-subtitle">Yaxınlıqdakı avtoyumaların real növbəsini görün, boş boksu seçib dərhal bilet alın.</p>
+  </div>
+  <div class="legend" style="margin-bottom: 0;">
+    <span class="legend-item"><span class="dot" style="background: var(--green);"></span> Boş</span>
+    <span class="legend-item"><span class="dot" style="background: var(--red);"></span> Maşın yuyulur</span>
+    <span class="legend-item"><span class="dot" style="background: var(--yellow);"></span> Rezerv edilib</span>
+  </div>
+</div>
+
+<form method="get" action="/" class="card filter-bar">
+  <div class="field">
+    <label for="q">Axtarış (ad və ya ünvan)</label>
+    <input id="q" type="text" name="q" value="{{ q }}" placeholder="Məs: Yasamal, Şərifzadə, Gənclik..." />
+  </div>
+
+  <div class="field">
+    <label for="district">Rayon</label>
+    <select id="district" name="district">
+      <option value="">Bütün rayonlar</option>
+      {% for d in districts %}
+        <option value="{{ d }}" {% if selected_district == d %}selected{% endif %}>{{ d }}</option>
+      {% endfor %}
+    </select>
+  </div>
+
+  <div class="field">
+    <label for="sort">Sıralama</label>
+    <select id="sort" name="sort">
+      <option value="least_queue" {% if sort == 'least_queue' %}selected{% endif %}>Ən az növbə</option>
+      <option value="top_rating" {% if sort == 'top_rating' %}selected{% endif %}>Ən yüksək reytinq</option>
+      <option value="fastest" {% if sort == 'fastest' %}selected{% endif %}>Ən tez boşalma</option>
+    </select>
+  </div>
+
+  <label class="checkbox-inline">
+    <input type="checkbox" name="only_open" value="true" {% if only_open %}checked{% endif %} />
+    Hazırda açıq olanlar
+  </label>
+
+  <button type="submit" class="btn btn-primary">Filtrlə</button>
+</form>
+
+{% if not cards %}
+  <div class="card">
+    <p style="margin: 0; color: var(--text-muted);">Seçilmiş filtrə uyğun avtoyuma tapılmadı. <a href="/">Filtri sıfırla</a></p>
+  </div>
+{% else %}
+  <div class="carwash-grid">
+    {% for item in cards %}
+      {% set cw = item.carwash %}
+      {% set snap = item.snapshot %}
+      <article class="card cw-card">
+        <div class="cw-top">
+          <div>
+            <h2 class="cw-name"><a href="/carwashes/{{ cw.id }}">{{ cw.name }}</a></h2>
+            <div class="cw-meta">{{ cw.district }} • {{ cw.address }}</div>
+            <div class="cw-meta">İş saatı: {{ cw.open_hours }}</div>
+          </div>
+          <div style="display:flex; flex-direction:column; align-items:flex-end; gap:6px;">
+            <span class="badge badge-{{ cw.status|lower }}">
+              <span class="dot"></span> {{ cw.status_label }}
+            </span>
+            <span style="font-size: 0.85rem; font-weight: 600;">
+              {% if item.review_count > 0 %}
+                <span class="stars">★</span> {{ "%.1f"|format(item.avg_rating) }}
+                <span style="color: var(--text-muted); font-weight: 400;">({{ item.review_count }} rəy)</span>
+              {% else %}
+                <span style="color: var(--text-muted); font-weight: 400;">Hələ rəy yoxdur</span>
+              {% endif %}
+            </span>
+          </div>
+        </div>
+
+        <div class="stats-row">
+          <div class="stat-box">
+            <span class="stat-label">Canlı növbə</span>
+            <span class="stat-value">{{ snap.total_queue_count }} maşın</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">Təxmini boşalma</span>
+            <span class="stat-value">{{ snap.effective_wait_minutes | wait_fmt }}</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">Boş boks</span>
+            <span class="stat-value">{{ item.free_bays }} / {{ item.total_bays }}</span>
+          </div>
+        </div>
+
+        <div class="bay-strip">
+          {% for b in snap.bays %}
+            <span class="bay-pill {{ b.visual_state }}">
+              Boks {{ b.bay_number }}: {{ b.visual_label }}
+            </span>
+          {% endfor %}
+        </div>
+
+        <div class="price-strip">
+          {% for svc in cw.services[:3] %}
+            <span><strong>{{ svc.vehicle_type }}</strong>: {{ svc.duration_minutes }} dəq / {{ svc.price_azn }} AZN</span>
+          {% endfor %}
+        </div>
+
+        <div class="cw-actions">
+          <a href="{{ cw.tel_url }}" class="btn btn-sm">Zəng et</a>
+          <a href="{{ cw.whatsapp_url }}" target="_blank" rel="noopener" class="btn btn-sm btn-whatsapp">WhatsApp</a>
+          <a href="/carwashes/{{ cw.id }}" class="btn btn-sm btn-primary">Bokslar və Növbə tut</a>
+        </div>
+      </article>
+    {% endfor %}
+  </div>
+{% endif %}
+{% endblock %}
