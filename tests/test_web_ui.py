@@ -1,8 +1,10 @@
 """Jinja2 HTML səhifələri və istifadəçi axınları üçün inteqrasiya testləri."""
 
-from datetime import datetime, timedelta
+from datetime import timedelta
 
 from fastapi.testclient import TestClient
+
+from app.config import now_baku
 
 
 def test_home_page_renders_and_filters(client: TestClient) -> None:
@@ -26,7 +28,7 @@ def test_web_booking_ticket_page_and_owner_flow(client: TestClient) -> None:
     cw = client.get("/api/carwashes/1").json()
     bay_id = cw["bays"][2]["id"]  # Boks 3 (boş)
     svc_id = cw["services"][0]["id"]
-    slot = (datetime.now() + timedelta(hours=2)).replace(minute=0, second=0, microsecond=0)
+    slot = (now_baku() + timedelta(hours=2)).replace(minute=0, second=0, microsecond=0)
 
     # Web form ilə rezervasiya
     book_resp = client.post(

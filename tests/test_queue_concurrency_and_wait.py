@@ -6,6 +6,7 @@ from datetime import datetime, timedelta
 import pytest
 from sqlalchemy.orm import Session
 
+from app.config import now_baku
 from app.modules.carwashes.models import CarWash
 from app.modules.queue.schemas import TicketCreate
 from app.modules.queue.service import (
@@ -224,7 +225,7 @@ def test_queue_api_endpoints_booking_conflict_and_transitions(client) -> None:
     cw = client.get("/api/carwashes/1").json()
     bay_id = cw["bays"][3]["id"]  # Boks 4 (boş)
     svc_id = cw["services"][0]["id"]
-    slot = (datetime.now() + timedelta(hours=3)).replace(minute=0, second=0, microsecond=0)
+    slot = (now_baku() + timedelta(hours=3)).replace(minute=0, second=0, microsecond=0)
 
     payload = {
         "carwash_id": 1,
