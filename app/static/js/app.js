@@ -62,4 +62,10 @@ document.addEventListener("DOMContentLoaded", () => {
       chip.classList.add("active");
     });
   });
+
+  // 4. Filtr tətbiq olunduqda birbaşa avtoyuma siyahısına sürüşdür
+  const directoryEl = document.querySelector("[data-scroll-to-list='true']");
+  if (directoryEl) {
+    directoryEl.scrollIntoView({ behavior: "instant", block: "start" });
+  }
 });

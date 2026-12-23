@@ -1,134 +1,366 @@
 {% extends "base.html" %}
-{% block title %}YumaX — Avtoyumalar və Canlı Növbə{% endblock %}
+{% block title %}YumaX — Canlı Avtoyuma Növbəsi və Boks Rezervasiyası{% endblock %}
 
 {% block content %}
-<div class="page-header">
+<!-- ==================== 1. HERO LANDING SECTION ==================== -->
+<section class="landing-hero">
+  <div class="hero-grid">
+    <div>
+      <div class="live-eyebrow">
+        <span class="pulse-dot"></span>
+        <span>Canlı rejim • Bakı və Abşeron • {{ live_stats.free_bays }} boş boks hazır</span>
+      </div>
+
+      <h1 class="hero-title">
+        Avtoyuma növbəsini <span class="hero-accent">yolda ikən</span> gör, boş boksu saniyələrə tut.
+      </h1>
+
+      <p class="hero-lead">
+        YumaX ilə yaxınlıqdakı avtoyumaların real boks vəziyyətinə bax, maşın növünə görə dəqiq qiymət və müddəti əvvəlcədən bil, unikal bilet kodu ilə gözləmədən yumağa başla.
+      </p>
+
+      <div class="hero-actions">
+        <a href="#avtoyumalar" class="btn btn-hero-primary">
+          <span>Avtoyumalara bax</span>
+          <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>
+          </svg>
+        </a>
+        <a href="/owner" class="btn btn-hero-ghost">Sahibkar paneli</a>
+      </div>
+
+      <div class="hero-trust">
+        <span class="hero-trust-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+          Qeydiyyat tələb olunmur
+        </span>
+        <span class="hero-trust-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+          15 dəq NO_SHOW zəmanəti
+        </span>
+        <span class="hero-trust-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+          Təsdiqlənmiş rəylər
+        </span>
+      </div>
+    </div>
+
+    {% if featured_card %}
+      {% set fcw = featured_card.carwash %}
+      {% set fsnap = featured_card.snapshot %}
+      <div class="hero-showcase" aria-label="Canlı avtoyuma önizləməsi">
+        <div class="showcase-topbar">
+          <div>
+            <div class="showcase-title">{{ fcw.name }}</div>
+            <div class="showcase-sub">{{ fcw.district }} • {{ fcw.open_hours }} • ★ {{ "%.1f"|format(featured_card.avg_rating) }}</div>
+          </div>
+          <span class="badge badge-{{ fcw.status|lower }}">
+            <span class="dot"></span> {{ fcw.status_label }}
+          </span>
+        </div>
+
+        <div class="showcase-bays">
+          {% for b in fsnap.bays[:4] %}
+            <a href="/carwashes/{{ fcw.id }}" class="showcase-bay {{ b.visual_state }}">
+              <div class="showcase-bay-top">
+                <span style="color: var(--text);">Boks {{ b.bay_number }}</span>
+                <span class="dot" style="background: {% if b.visual_state == 'FREE' %}var(--green){% elif b.visual_state == 'WASHING' %}var(--red){% else %}var(--yellow){% endif %};"></span>
+              </div>
+              <div class="showcase-bay-meta">
+                {% if b.visual_state == 'FREE' %}
+                  Boşdur • Dərhal qəbul
+                {% elif b.visual_state == 'WASHING' %}
+                  Yuyulur • {{ b.remaining_minutes }} dəq
+                {% else %}
+                  Rezerv • {{ b.current_ticket_code }}
+                {% endif %}
+              </div>
+            </a>
+          {% endfor %}
+        </div>
+
+        <div class="showcase-ticket">
+          <div>
+            <div class="showcase-ticket-code mono">YX-104</div>
+            <div class="showcase-ticket-info">SUV • 35 dəq • 18 AZN • Avtomatik hesablandı</div>
+          </div>
+          <a href="/carwashes/{{ fcw.id }}" class="btn btn-primary btn-sm">Seç</a>
+        </div>
+      </div>
+    {% endif %}
+  </div>
+</section>
+
+<!-- ==================== 2. CANLI STATİSTİKA ZOLAĞI ==================== -->
+<section class="landing-stats" aria-label="Sistem göstəriciləri">
   <div>
-    <h1 class="page-title">Avtoyumalar</h1>
-    <p class="page-subtitle">Canlı növbə və boş bokslara baxın, vaxt itirmədən yer tutun.</p>
+    <div class="landing-stat-num">{{ live_stats.total_carwashes }}</div>
+    <div class="landing-stat-lbl">Aktiv avtoyuma məkanı</div>
   </div>
-  <div class="legend">
-    <span class="legend-item"><span class="dot" style="background: var(--green);"></span> Boş</span>
-    <span class="legend-item"><span class="dot" style="background: var(--red);"></span> Yuyulur</span>
-    <span class="legend-item"><span class="dot" style="background: var(--yellow);"></span> Rezerv</span>
+  <div>
+    <div class="landing-stat-num">{{ live_stats.free_bays }} / {{ live_stats.total_bays }}</div>
+    <div class="landing-stat-lbl">Hazırda boş boks</div>
   </div>
-</div>
+  <div>
+    <div class="landing-stat-num">15 dəq</div>
+    <div class="landing-stat-lbl">Avtomatik NO_SHOW boşalma</div>
+  </div>
+  <div>
+    <div class="landing-stat-num">100%</div>
+    <div class="landing-stat-lbl">Tamamlanmış bilet rəyləri</div>
+  </div>
+</section>
 
-<form method="get" action="/" class="filter-inline">
-  <div class="filter-search">
-    <input type="text" name="q" value="{{ q }}" placeholder="Ad və ya ünvan axtar..." aria-label="Axtarış" />
+<!-- ==================== 3. BENTO İMKANLAR VİTRİNİ ==================== -->
+<section class="landing-section">
+  <div class="section-kicker">Üstünlüklər</div>
+  <h2 class="section-heading">Hər detal real növbə axını üçün düşünülüb</h2>
+  <p class="section-lead">Boş gözləməni, üst-üstə düşən şifahi qeydləri və saxta reytinqləri aradan qaldıran sadə sistem.</p>
+
+  <div class="bento-grid">
+    <div class="bento-card bento-span-7">
+      <div>
+        <div class="bento-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>
+          </svg>
+        </div>
+        <h3 class="bento-title">Canlı Boks (Peron) Sxemi</h3>
+        <p class="bento-desc">Hər avtoyumadakı boksların anlıq vəziyyətini rəng göstəriciləri ilə izləyin. Aktiv yuyulanların qalan dəqiqəsi və növbə yükü dinamik hesablanır.</p>
+      </div>
+      <div class="bento-visual">
+        <span class="bay-sq FREE" data-tooltip="Boks 1 — Boş">1</span>
+        <span class="bay-sq WASHING" data-tooltip="Boks 2 — Maşın yuyulur">2</span>
+        <span class="bay-sq RESERVED" data-tooltip="Boks 3 — Rezerv edilib">3</span>
+        <span class="bay-sq FREE" data-tooltip="Boks 4 — Boş">4</span>
+        <span style="font-size:0.8rem; color:var(--text-muted); margin-left:6px;">Yaşıl = Boş • Qırmızı = Yuyulur • Sarı = Rezerv</span>
+      </div>
+    </div>
+
+    <div class="bento-card bento-span-5">
+      <div>
+        <div class="bento-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/>
+          </svg>
+        </div>
+        <h3 class="bento-title">Avtomatik Qiymət və Müddət</h3>
+        <p class="bento-desc">Maşın növü seçildiyi anda dəqiq yuma müddəti və xidmət haqqı şəffaf şəkildə hesablanır.</p>
+      </div>
+      <div class="bento-visual">
+        <div class="mini-tariff-list">
+          <div class="mini-tariff"><strong>Sedan</strong><span>25 dəq • 12 AZN</span></div>
+          <div class="mini-tariff"><strong>SUV</strong><span>35 dəq • 18 AZN</span></div>
+          <div class="mini-tariff"><strong>Miniven</strong><span>45 dəq • 25 AZN</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="bento-card bento-span-5">
+      <div>
+        <div class="bento-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+          </svg>
+        </div>
+        <h3 class="bento-title">İkiqat Rezervasiya Qoruması</h3>
+        <p class="bento-desc">Paralel sorğularda atomar kilid eyni boks və vaxt slotunu yalnız bir sürücüyə ayırır. Gecikənlər 15 dəqiqəyə avtomatik boşaldılır.</p>
+      </div>
+      <div class="bento-visual">
+        <div class="flow-pill-row">
+          <span class="badge badge-waiting">WAITING</span>
+          <span class="flow-arrow">→</span>
+          <span class="badge badge-washing">WASHING</span>
+          <span class="flow-arrow">→</span>
+          <span class="badge badge-completed">COMPLETED</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="bento-card bento-span-7">
+      <div>
+        <div class="bento-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+          </svg>
+        </div>
+        <h3 class="bento-title">Sahibkar Paneli və Təsdiqlənmiş Rəylər</h3>
+        <p class="bento-desc">Sahibkarlar canlı növbəni + / − ilə idarə edir, sürücülər isə yalnız tamamlanmış bilet kodu ilə (hər biletə 1 dəfə) 1–5 ulduzlu rəy yaza bilir.</p>
+      </div>
+      <div class="bento-visual" style="justify-content: space-between;">
+        <span style="font-size: 0.84rem; color: var(--text-secondary);">
+          <strong class="mono" style="color: var(--text);">YX-103</strong> • <span style="color:#facc15;">★★★★★</span> "Vaxtında qəbul etdilər, salon çox təmiz yuyuldu."
+        </span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== 4. NECƏ İŞLƏYİR (3 ADDIM) ==================== -->
+<section class="landing-section">
+  <div class="section-kicker">Necə işləyir?</div>
+  <h2 class="section-heading">3 sadə addımda gözləmədən yuma</h2>
+  <p class="section-lead">Tətbiq yükləmədən, birbaşa brauzerdən bir neçə saniyəyə növbənizi təsdiqləyin.</p>
+
+  <div class="steps-grid">
+    <div class="step-card">
+      <span class="step-num">01</span>
+      <h3 class="step-title">Yaxın məkanı və boş boksu seç</h3>
+      <p class="step-desc">Rayon, ən az növbə və ya ən yüksək reytinqə görə avtoyumanı tap, yaşıl boks göstəricisinə kliklə.</p>
+    </div>
+    <div class="step-card">
+      <span class="step-num">02</span>
+      <h3 class="step-title">Maşın növünü və saatı təsdiqlə</h3>
+      <p class="step-desc">Sedan, SUV və ya Mikroavtobus seçdikdə müddət və qiymət avtomatik görünür. Uyğun 15 dəqiqəlik slotu tut.</p>
+    </div>
+    <div class="step-card">
+      <span class="step-num">03</span>
+      <h3 class="step-title">Bilet kodu ilə gəl və qiymətləndir</h3>
+      <p class="step-desc">Sənə unikal bilet kodu (<span class="mono">YX-112</span>) verilir. Yuma bitdikdən sonra həmin kodla təsdiqlənmiş rəy yaz.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== 5. CANLI AVTOYUMALAR SİYAHISI ==================== -->
+<section id="avtoyumalar" class="directory-section" {% if has_active_filters %}data-scroll-to-list="true"{% endif %}>
+  <div class="page-header">
+    <div>
+      <div class="section-kicker">Canlı Kataloq</div>
+      <h2 class="page-title" style="margin-bottom:4px;">Avtoyumalar</h2>
+      <p class="page-subtitle">Canlı növbə və boş bokslara baxın, vaxt itirmədən yer tutun.</p>
+    </div>
+    <div class="legend">
+      <span class="legend-item"><span class="dot" style="background: var(--green);"></span> Boş</span>
+      <span class="legend-item"><span class="dot" style="background: var(--red);"></span> Yuyulur</span>
+      <span class="legend-item"><span class="dot" style="background: var(--yellow);"></span> Rezerv</span>
+    </div>
   </div>
 
-  <div class="filter-select">
-    <select name="district" aria-label="Rayon">
-      <option value="">Bütün rayonlar</option>
-      {% for d in districts %}
-        <option value="{{ d }}" {% if selected_district == d %}selected{% endif %}>{{ d }}</option>
-      {% endfor %}
-    </select>
-  </div>
+  <form method="get" action="/#avtoyumalar" class="filter-inline">
+    <div class="filter-search">
+      <input type="text" name="q" value="{{ q }}" placeholder="Ad və ya ünvan axtar..." aria-label="Axtarış" />
+    </div>
 
-  <div class="filter-select">
-    <select name="sort" aria-label="Sıralama">
-      <option value="least_queue" {% if sort == 'least_queue' %}selected{% endif %}>Ən az növbə</option>
-      <option value="top_rating" {% if sort == 'top_rating' %}selected{% endif %}>Ən yüksək reytinq</option>
-      <option value="fastest" {% if sort == 'fastest' %}selected{% endif %}>Ən tez boşalma</option>
-    </select>
-  </div>
+    <div class="filter-select">
+      <select name="district" aria-label="Rayon">
+        <option value="">Bütün rayonlar</option>
+        {% for d in districts %}
+          <option value="{{ d }}" {% if selected_district == d %}selected{% endif %}>{{ d }}</option>
+        {% endfor %}
+      </select>
+    </div>
 
-  <label class="checkbox-pill">
-    <input type="checkbox" name="only_open" value="true" {% if only_open %}checked{% endif %} />
-    <span>Yalnız açıq</span>
-  </label>
+    <div class="filter-select">
+      <select name="sort" aria-label="Sıralama">
+        <option value="least_queue" {% if sort == 'least_queue' %}selected{% endif %}>Ən az növbə</option>
+        <option value="top_rating" {% if sort == 'top_rating' %}selected{% endif %}>Ən yüksək reytinq</option>
+        <option value="fastest" {% if sort == 'fastest' %}selected{% endif %}>Ən tez boşalma</option>
+      </select>
+    </div>
 
-  <button type="submit" class="btn btn-primary">Göstər</button>
-</form>
+    <label class="checkbox-pill">
+      <input type="checkbox" name="only_open" value="true" {% if only_open %}checked{% endif %} />
+      <span>Yalnız açıq</span>
+    </label>
 
-{% if not cards %}
-  <div class="card">
-    <p style="margin: 0; color: var(--text-secondary);">Seçilmiş filtrə uyğun avtoyuma tapılmadı. <a href="/">Filtri sıfırla</a></p>
-  </div>
-{% else %}
-  <div class="carwash-grid">
-    {% for item in cards %}
-      {% set cw = item.carwash %}
-      {% set snap = item.snapshot %}
-      <article class="cw-card">
-        <div class="cw-head">
-          <div style="min-width: 0;">
-            <h2 class="cw-name"><a href="/carwashes/{{ cw.id }}">{{ cw.name }}</a></h2>
-            <div class="cw-subtitle" title="{{ cw.district }} • {{ cw.address }} • {{ cw.open_hours }}">
-              {{ cw.district }} • {{ cw.open_hours }} • {{ cw.address }}
+    <button type="submit" class="btn btn-primary">Göstər</button>
+  </form>
+
+  {% if not cards %}
+    <div class="card">
+      <p style="margin: 0; color: var(--text-secondary);">Seçilmiş filtrə uyğun avtoyuma tapılmadı. <a href="/#avtoyumalar">Filtri sıfırla</a></p>
+    </div>
+  {% else %}
+    <div class="carwash-grid">
+      {% for item in cards %}
+        {% set cw = item.carwash %}
+        {% set snap = item.snapshot %}
+        <article class="cw-card">
+          <div class="cw-head">
+            <div style="min-width: 0;">
+              <h3 class="cw-name"><a href="/carwashes/{{ cw.id }}">{{ cw.name }}</a></h3>
+              <div class="cw-subtitle" title="{{ cw.district }} • {{ cw.address }} • {{ cw.open_hours }}">
+                {{ cw.district }} • {{ cw.open_hours }} • {{ cw.address }}
+              </div>
+            </div>
+
+            <div class="cw-head-right">
+              {% if item.review_count > 0 %}
+                <span class="rating-inline" title="{{ item.review_count }} təsdiqlənmiş rəy">
+                  <span class="star">★</span> {{ "%.1f"|format(item.avg_rating) }}
+                </span>
+              {% endif %}
+              <span class="badge badge-{{ cw.status|lower }}">
+                <span class="dot"></span> {{ cw.status_label }}
+              </span>
             </div>
           </div>
 
-          <div class="cw-head-right">
-            {% if item.review_count > 0 %}
-              <span class="rating-inline" title="{{ item.review_count }} təsdiqlənmiş rəy">
-                <span class="star">★</span> {{ "%.1f"|format(item.avg_rating) }}
+          <div class="metrics-clean">
+            <div class="metric-col">
+              <span class="metric-num">{{ snap.total_queue_count }}</span>
+              <span class="metric-lbl">Növbə</span>
+            </div>
+            <div class="metric-col">
+              <span class="metric-num">
+                {% if snap.effective_wait_minutes <= 0 %}
+                  0 dəq
+                {% else %}
+                  {{ snap.effective_wait_minutes | wait_fmt }}
+                {% endif %}
               </span>
-            {% endif %}
-            <span class="badge badge-{{ cw.status|lower }}">
-              <span class="dot"></span> {{ cw.status_label }}
-            </span>
-          </div>
-        </div>
-
-        <div class="metrics-clean">
-          <div class="metric-col">
-            <span class="metric-num">{{ snap.total_queue_count }}</span>
-            <span class="metric-lbl">Növbə</span>
-          </div>
-          <div class="metric-col">
-            <span class="metric-num">
-              {% if snap.effective_wait_minutes <= 0 %}
-                0 dəq
-              {% else %}
-                {{ snap.effective_wait_minutes | wait_fmt }}
-              {% endif %}
-            </span>
-            <span class="metric-lbl">Gözləmə</span>
-          </div>
-          <div class="metric-col">
-            <span class="metric-num">{{ item.free_bays }} / {{ item.total_bays }}</span>
-            <span class="metric-lbl">Boş boks</span>
-          </div>
-        </div>
-
-        <div class="bay-dots-row">
-          <div class="bay-squares">
-            {% for b in snap.bays %}
-              <a
-                href="/carwashes/{{ cw.id }}"
-                class="bay-sq {{ b.visual_state }}"
-                data-tooltip="Boks {{ b.bay_number }} — {{ b.visual_label }}"
-                aria-label="Boks {{ b.bay_number }}: {{ b.visual_label }}"
-              >{{ b.bay_number }}</a>
-            {% endfor %}
-          </div>
-          <span class="bay-label-muted">Bokslar</span>
-        </div>
-
-        <div class="cw-footer">
-          <div class="cw-contact-group">
-            <a href="{{ cw.tel_url }}" class="btn btn-ghost btn-sm" title="Zəng et: {{ cw.phone }}">
-              <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
-              </svg>
-              <span>Zəng</span>
-            </a>
-            <a href="{{ cw.whatsapp_url }}" target="_blank" rel="noopener" class="btn btn-ghost btn-sm" title="WhatsApp-dan yaz">
-              <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>
-              </svg>
-              <span>WhatsApp</span>
-            </a>
+              <span class="metric-lbl">Gözləmə</span>
+            </div>
+            <div class="metric-col">
+              <span class="metric-num">{{ item.free_bays }} / {{ item.total_bays }}</span>
+              <span class="metric-lbl">Boş boks</span>
+            </div>
           </div>
 
-          <a href="/carwashes/{{ cw.id }}" class="btn btn-primary btn-sm">Növbə tut</a>
-        </div>
-      </article>
-    {% endfor %}
+          <div class="bay-dots-row">
+            <div class="bay-squares">
+              {% for b in snap.bays %}
+                <a
+                  href="/carwashes/{{ cw.id }}"
+                  class="bay-sq {{ b.visual_state }}"
+                  data-tooltip="Boks {{ b.bay_number }} — {{ b.visual_label }}"
+                  aria-label="Boks {{ b.bay_number }}: {{ b.visual_label }}"
+                >{{ b.bay_number }}</a>
+              {% endfor %}
+            </div>
+            <span class="bay-label-muted">Bokslar</span>
+          </div>
+
+          <div class="cw-footer">
+            <div class="cw-contact-group">
+              <a href="{{ cw.tel_url }}" class="btn btn-ghost btn-sm" title="Zəng et: {{ cw.phone }}">
+                <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
+                </svg>
+                <span>Zəng</span>
+              </a>
+              <a href="{{ cw.whatsapp_url }}" target="_blank" rel="noopener" class="btn btn-ghost btn-sm" title="WhatsApp-dan yaz">
+                <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>
+                </svg>
+                <span>WhatsApp</span>
+              </a>
+            </div>
+
+            <a href="/carwashes/{{ cw.id }}" class="btn btn-primary btn-sm">Növbə tut</a>
+          </div>
+        </article>
+      {% endfor %}
+    </div>
+  {% endif %}
+</section>
+
+<!-- ==================== 6. SAHİBKAR ALT CTA BANNERİ ==================== -->
+<section class="owner-cta">
+  <div>
+    <h2>Avtoyuma sahibisiniz?</h2>
+    <p>Boks sayını, canlı yerində növbəni, iş statusunu və onlayn biletləri bir paneldən real vaxtda idarə edin.</p>
   </div>
-{% endif %}
+  <a href="/owner" class="btn btn-hero-primary">Sahibkar panelinə keç →</a>
+</section>
 {% endblock %}

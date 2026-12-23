@@ -123,6 +123,37 @@ def home_page(
             )
         )
 
+    # Landing page üçün bütün bazadan real canlı göstəricilər
+    all_carwashes_live = list_carwashes(db)
+    total_bays_all = 0
+    free_bays_all = 0
+    open_count_all = 0
+    featured_card = None
+
+    for cw in all_carwashes_live:
+        snap_all = get_carwash_queue_snapshot(db, cw.id, run_no_show_check=False)
+        b_total = len(snap_all.bays)
+        b_free = sum(1 for b in snap_all.bays if b.visual_state == "FREE")
+        total_bays_all += b_total
+        free_bays_all += b_free
+        if cw.status == WorkStatus.OPEN:
+            open_count_all += 1
+        if featured_card is None and cw.status == WorkStatus.OPEN and b_total >= 4:
+            r_stat = all_ratings.get(cw.id)
+            featured_card = {
+                "carwash": cw,
+                "snapshot": snap_all,
+                "avg_rating": r_stat.average_rating if r_stat else 5.0,
+                "review_count": r_stat.review_count if r_stat else 0,
+                "free_bays": b_free,
+                "total_bays": b_total,
+            }
+
+    if featured_card is None and cards:
+        featured_card = cards[0]
+
+    has_active_filters = bool(q or district or only_open or "sort" in request.query_params)
+
     return templates.TemplateResponse(
         request=request,
         name="index.html",
@@ -134,6 +165,14 @@ def home_page(
             "only_open": only_open,
             "sort": sort,
             "total_found": len(cards),
+            "has_active_filters": has_active_filters,
+            "featured_card": featured_card,
+            "live_stats": {
+                "total_carwashes": len(all_carwashes_live),
+                "open_carwashes": open_count_all,
+                "total_bays": total_bays_all,
+                "free_bays": free_bays_all,
+            },
         },
     )
 
