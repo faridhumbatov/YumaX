@@ -1,0 +1,16 @@
+services:
+  yumax:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: yumax-app
+    ports:
+      - "8000:8000"
+    environment:
+      DATABASE_URL: sqlite:////app/data/yumax.db
+    volumes:
+      - yumax_data:/app/data
+    restart: unless-stopped
+
+volumes:
+  yumax_data:
