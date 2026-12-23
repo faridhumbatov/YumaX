@@ -1,0 +1,1 @@
+"""YumaX tətbiqi paketi."""

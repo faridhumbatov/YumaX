@@ -1,0 +1,19 @@
+[project]
+name = "yumax"
+version = "1.0.0"
+description = "YumaX - Azərbaycanda avtoyuma növbəsi və canlı boks rezervasiya tətbiqi"
+requires-python = ">=3.11"
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+exclude = ["alembic/versions/*", ".venv"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "W", "B", "UP"]
+ignore = ["B008"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-q"
