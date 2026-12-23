@@ -1,14 +1,14 @@
 {% extends "base.html" %}
-{% block title %}Sahibkar İdarə Paneli — YumaX{% endblock %}
+{% block title %}Sahibkar Paneli — YumaX{% endblock %}
 
 {% block content %}
 <div class="page-header">
   <div>
-    <h1 class="page-title">Avtoyuma Sahibinin İdarə Paneli</h1>
-    <p class="page-subtitle">Canlı növbə sayını, iş statusunu, boksları və gələn biletləri real vaxtda idarə edin.</p>
+    <h1 class="page-title">Sahibkar İdarə Paneli</h1>
+    <p class="page-subtitle">Canlı növbə sayını, iş statusunu, boksları və biletləri idarə edin.</p>
   </div>
   {% if selected %}
-    <a href="/carwashes/{{ selected.id }}" class="btn btn-sm">Sürücü səhifəsinə bax →</a>
+    <a href="/carwashes/{{ selected.id }}" class="btn btn-ghost btn-sm">Sürücü görünüşü →</a>
   {% endif %}
 </div>
 
@@ -24,21 +24,20 @@
     {% for cw in all_carwashes %}
       <a
         href="/owner?carwash_id={{ cw.id }}"
-        class="btn btn-sm {% if cw.id == selected.id %}btn-primary{% endif %}"
+        class="btn btn-sm {% if cw.id == selected.id %}btn-primary{% else %}btn-ghost{% endif %}"
       >
-        {{ cw.name }} ({{ cw.status_label }})
+        {{ cw.name }}
       </a>
     {% endfor %}
   </div>
 
-  <!-- Üst blok: Sürətli Növbə & Status İdarəsi + Canlı Boks Vəziyyəti -->
   <div class="two-col">
     <section class="card">
-      <div class="cw-top" style="margin-bottom: 14px;">
+      <div class="cw-head" style="margin-bottom: 18px;">
         <div>
-          <h2 class="card-title" style="margin-bottom: 2px;">Canlı Növbə və Status İdarəsi</h2>
-          <span style="font-size: 0.84rem; color: var(--text-muted);">
-            Onlayn gözləyən: {{ snapshot.waiting_count }} • Yerində növbə: {{ selected.manual_queue_count }} • Cəmi: {{ snapshot.total_queue_count }} maşın
+          <h2 class="card-title" style="margin-bottom: 4px;">Canlı Növbə və Status</h2>
+          <span style="font-size: 0.83rem; color: var(--text-muted);">
+            Onlayn: {{ snapshot.waiting_count }} • Yerində: {{ selected.manual_queue_count }} • Cəmi: {{ snapshot.total_queue_count }} maşın
           </span>
         </div>
         <span class="badge badge-{{ selected.status|lower }}">
@@ -46,36 +45,36 @@
         </span>
       </div>
 
-      <div class="counter-bar" style="margin-bottom: 16px;">
+      <div class="counter-bar" style="margin-bottom: 20px;">
         <form method="post" action="/owner/{{ selected.id }}/quick-queue">
           <input type="hidden" name="delta" value="-1" />
-          <button type="submit" class="btn btn-danger">− 1 Maşın</button>
+          <button type="submit" class="btn btn-ghost">− 1</button>
         </form>
 
         <span class="counter-value">{{ selected.manual_queue_count }}</span>
 
         <form method="post" action="/owner/{{ selected.id }}/quick-queue">
           <input type="hidden" name="delta" value="1" />
-          <button type="submit" class="btn btn-green">+ 1 Maşın</button>
+          <button type="submit" class="btn btn-primary">+ 1</button>
         </form>
 
-        <form method="post" action="/owner/{{ selected.id }}/quick-queue" style="display:flex; gap:6px; align-items:center; margin-left:auto;">
+        <form method="post" action="/owner/{{ selected.id }}/quick-queue" style="display:flex; gap:8px; align-items:center; margin-left:auto;">
           <input
             type="number"
             name="manual_queue_count"
             min="0"
             max="100"
             value="{{ selected.manual_queue_count }}"
-            style="width: 78px;"
+            style="width: 74px;"
             aria-label="Birbaşa növbə sayı"
           />
-          <button type="submit" class="btn btn-sm">Sayı yaz</button>
+          <button type="submit" class="btn btn-ghost btn-sm">Yaz</button>
         </form>
       </div>
 
-      <form method="post" action="/owner/{{ selected.id }}/quick-queue" class="form-grid-2" style="margin-bottom: 16px;">
+      <form method="post" action="/owner/{{ selected.id }}/quick-queue" class="form-grid-2" style="margin-bottom: 18px;">
         <div class="field">
-          <label for="manual_free_minutes">Təxmini boşalma vaxtı (dəq, 0 = avtomatik: {{ snapshot.dynamic_wait_minutes }} dəq)</label>
+          <label for="manual_free_minutes">Boşalma vaxtı (dəq, 0 = avtomatik: {{ snapshot.dynamic_wait_minutes }} dəq)</label>
           <input
             id="manual_free_minutes"
             type="number"
@@ -86,25 +85,25 @@
           />
         </div>
         <div class="field" style="justify-content: flex-end;">
-          <button type="submit" class="btn">Boşalma vaxtını yenilə</button>
+          <button type="submit" class="btn btn-ghost">Vaxtı yenilə</button>
         </div>
       </form>
 
-      <div style="display:flex; flex-wrap:wrap; gap:8px; padding-top: 12px; border-top: 1px solid var(--border);">
+      <div style="display:flex; flex-wrap:wrap; gap:8px; padding-top: 16px; border-top: 1px solid var(--border);">
         <form method="post" action="/owner/{{ selected.id }}/quick-queue">
           <input type="hidden" name="status" value="OPEN" />
-          <button type="submit" class="btn btn-sm btn-green">Açıq</button>
+          <button type="submit" class="btn btn-soft-green btn-sm">Açıq</button>
         </form>
         <form method="post" action="/owner/{{ selected.id }}/quick-queue">
           <input type="hidden" name="status" value="BUSY" />
-          <button type="submit" class="btn btn-sm btn-yellow">Sıx</button>
+          <button type="submit" class="btn btn-soft-yellow btn-sm">Sıx</button>
         </form>
         <form method="post" action="/owner/{{ selected.id }}/quick-queue">
           <input type="hidden" name="status" value="CLOSED" />
-          <button type="submit" class="btn btn-sm btn-danger">Müvəqqəti bağlı</button>
+          <button type="submit" class="btn btn-soft-red btn-sm">Müvəqqəti bağlı</button>
         </form>
         <form method="post" action="/owner/{{ selected.id }}/no-show-sweep" style="margin-left: auto;">
-          <button type="submit" class="btn btn-sm">15 dəq gecikənləri boşalt (NO_SHOW)</button>
+          <button type="submit" class="btn btn-ghost btn-sm">15 dəq NO_SHOW yoxla</button>
         </form>
       </div>
     </section>
@@ -116,7 +115,9 @@
           <div class="bay-tile {{ b.visual_state }}" style="cursor: default;">
             <div class="bay-tile-head">
               <span class="bay-tile-title">{{ b.label }}</span>
-              <span class="badge badge-{{ b.visual_state|lower }}">{{ b.visual_label }}</span>
+              <span class="badge badge-{{ b.visual_state|lower }}">
+                <span class="dot"></span> {{ b.visual_label }}
+              </span>
             </div>
             <div class="bay-tile-info">
               {% if b.current_ticket_code %}
@@ -125,25 +126,24 @@
                 Boşdur
               {% endif %}
             </div>
-            <div class="bay-tile-info">Yük: {{ b.remaining_minutes | wait_fmt }}</div>
+            <div class="bay-tile-sub">Yük: {{ b.remaining_minutes | wait_fmt }}</div>
           </div>
         {% endfor %}
       </div>
     </section>
   </div>
 
-  <!-- Orta blok: Növbə Biletləri (State Machine İdarəsi) -->
   <section class="card section-gap">
-    <h2 class="card-title">Növbə Biletləri və Status Keçidləri</h2>
+    <h2 class="card-title">Növbə Biletləri</h2>
     <div class="table-wrap">
       <table>
         <thead>
           <tr>
             <th>Bilet</th>
             <th>Boks</th>
-            <th>Sürücü / Nömrə</th>
-            <th>Maşın / Xidmət</th>
-            <th>Slot saatı</th>
+            <th>Sürücü</th>
+            <th>Xidmət</th>
+            <th>Saat</th>
             <th>Status</th>
             <th>Əməliyyat</th>
           </tr>
@@ -155,9 +155,9 @@
               <td>{{ bay_map[t.bay_id].label if t.bay_id in bay_map else ('Boks ' ~ t.bay_id) }}</td>
               <td>
                 {{ t.driver_name }}<br />
-                <span class="mono" style="font-size: 0.8rem; color: var(--text-muted);">{{ t.plate_number }} • {{ t.driver_phone }}</span>
+                <span class="mono" style="font-size: 0.78rem; color: var(--text-muted);">{{ t.plate_number }} • {{ t.driver_phone }}</span>
               </td>
-              <td>
+              <td style="color: var(--text-secondary);">
                 {{ t.vehicle_type }} ({{ t.duration_minutes }} dəq / {{ t.price_azn }} AZN)
               </td>
               <td class="mono">{{ t.slot_time.strftime('%H:%M') }}</td>
@@ -169,27 +169,27 @@
                   {% if t.status == 'WAITING' %}
                     <form method="post" action="/owner/{{ selected.id }}/tickets/{{ t.ticket_code }}/transition">
                       <input type="hidden" name="target_status" value="WASHING" />
-                      <button type="submit" class="btn btn-sm btn-primary">Yumanı başlat</button>
+                      <button type="submit" class="btn btn-primary btn-sm">Başlat</button>
                     </form>
                     <form method="post" action="/owner/{{ selected.id }}/tickets/{{ t.ticket_code }}/transition">
                       <input type="hidden" name="target_status" value="NO_SHOW" />
-                      <button type="submit" class="btn btn-sm btn-yellow">Gəlmədi</button>
+                      <button type="submit" class="btn btn-soft-yellow btn-sm">Gəlmədi</button>
                     </form>
                     <form method="post" action="/owner/{{ selected.id }}/tickets/{{ t.ticket_code }}/transition">
                       <input type="hidden" name="target_status" value="CANCELLED" />
-                      <button type="submit" class="btn btn-sm btn-danger">Ləğv et</button>
+                      <button type="submit" class="btn btn-soft-red btn-sm">Ləğv et</button>
                     </form>
                   {% elif t.status == 'WASHING' %}
                     <form method="post" action="/owner/{{ selected.id }}/tickets/{{ t.ticket_code }}/transition">
                       <input type="hidden" name="target_status" value="COMPLETED" />
-                      <button type="submit" class="btn btn-sm btn-green">Tamamla</button>
+                      <button type="submit" class="btn btn-soft-green btn-sm">Tamamla</button>
                     </form>
                     <form method="post" action="/owner/{{ selected.id }}/tickets/{{ t.ticket_code }}/transition">
                       <input type="hidden" name="target_status" value="CANCELLED" />
-                      <button type="submit" class="btn btn-sm btn-danger">Ləğv et</button>
+                      <button type="submit" class="btn btn-soft-red btn-sm">Ləğv et</button>
                     </form>
                   {% else %}
-                    <span style="font-size: 0.8rem; color: var(--text-muted);">Son status (keçid bağlıdır)</span>
+                    <span style="font-size: 0.78rem; color: var(--text-muted);">Tamamlanıb</span>
                   {% endif %}
                 </div>
               </td>
@@ -200,9 +200,8 @@
     </div>
   </section>
 
-  <!-- Alt blok: Məkan Profili və Boks Sayı -->
   <section class="card section-gap">
-    <h2 class="card-title">Məkan Profili, Əlaqə və Boks Sayı</h2>
+    <h2 class="card-title">Məkan Profili və Boks Sayı</h2>
     <form method="post" action="/owner/{{ selected.id }}/profile" class="form-stack">
       <div class="form-grid-2">
         <div class="field">
@@ -216,17 +215,17 @@
       </div>
 
       <div class="field">
-        <label for="p_address">Tam ünvan</label>
+        <label for="p_address">Ünvan</label>
         <input id="p_address" type="text" name="address" value="{{ selected.address }}" required />
       </div>
 
       <div class="form-grid-2">
         <div class="field">
-          <label for="p_phone">Telefon nömrəsi</label>
+          <label for="p_phone">Telefon</label>
           <input id="p_phone" type="tel" name="phone" value="{{ selected.phone }}" required />
         </div>
         <div class="field">
-          <label for="p_whatsapp">WhatsApp nömrəsi (994...)</label>
+          <label for="p_whatsapp">WhatsApp (994...)</label>
           <input id="p_whatsapp" type="text" name="whatsapp" value="{{ selected.whatsapp }}" required />
         </div>
       </div>
@@ -237,7 +236,7 @@
           <input id="p_hours" type="text" name="open_hours" value="{{ selected.open_hours }}" required />
         </div>
         <div class="field">
-          <label for="p_bays">Aktiv boks (peron) sayı (1–20)</label>
+          <label for="p_bays">Aktiv boks sayı (1–20)</label>
           <input id="p_bays" type="number" name="bay_count" min="1" max="20" value="{{ active_bay_count }}" required />
         </div>
       </div>
@@ -252,13 +251,13 @@
           </select>
         </div>
         <div class="field">
-          <label for="p_notes">Qeyd / Əlavə imkanlar</label>
+          <label for="p_notes">Qeyd</label>
           <input id="p_notes" type="text" name="notes" value="{{ selected.notes }}" />
         </div>
       </div>
 
       <div>
-        <button type="submit" class="btn btn-primary">Profili yadda saxla</button>
+        <button type="submit" class="btn btn-primary">Yadda saxla</button>
       </div>
     </form>
   </section>

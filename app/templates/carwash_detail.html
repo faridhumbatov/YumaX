@@ -2,9 +2,7 @@
 {% block title %}{{ carwash.name }} — Canlı Bokslar | YumaX{% endblock %}
 
 {% block content %}
-<div style="margin-bottom: 14px;">
-  <a href="/">← Bütün avtoyumalara qayıt</a>
-</div>
+<a href="/" class="back-link">← Avtoyumalara qayıt</a>
 
 {% if msg %}
   <div class="alert alert-success">{{ msg }}</div>
@@ -13,58 +11,70 @@
   <div class="alert alert-error">{{ err }}</div>
 {% endif %}
 
-<div class="card" style="margin-bottom: 20px;">
-  <div class="cw-top">
-    <div>
-      <h1 class="page-title" style="margin-bottom: 6px;">{{ carwash.name }}</h1>
-      <div class="cw-meta">{{ carwash.district }} • {{ carwash.address }}</div>
-      <div class="cw-meta">İş saatı: {{ carwash.open_hours }} • Əlaqə: <span class="mono">{{ carwash.phone }}</span></div>
-      {% if carwash.notes %}
-        <div class="cw-meta" style="margin-top: 6px; color: var(--text);">{{ carwash.notes }}</div>
-      {% endif %}
-    </div>
-    <div style="display:flex; flex-direction:column; align-items:flex-end; gap:8px;">
+<section class="detail-hero">
+  <div>
+    <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:6px;">
+      <h1 class="page-title" style="margin:0;">{{ carwash.name }}</h1>
       <span class="badge badge-{{ carwash.status|lower }}">
         <span class="dot"></span> {{ carwash.status_label }}
       </span>
-      <div style="display:flex; gap:8px;">
-        <a href="{{ carwash.tel_url }}" class="btn btn-sm">Zəng et ({{ carwash.phone }})</a>
-        <a href="{{ carwash.whatsapp_url }}" target="_blank" rel="noopener" class="btn btn-sm btn-whatsapp">WhatsApp-dan yaz</a>
+    </div>
+    <p class="page-subtitle">{{ carwash.district }} • {{ carwash.address }} • {{ carwash.open_hours }}</p>
+    {% if carwash.notes %}
+      <p style="margin: 8px 0 0; font-size: 0.87rem; color: var(--text-muted);">{{ carwash.notes }}</p>
+    {% endif %}
+
+    <div class="detail-metrics">
+      <div class="metric-col">
+        <span class="metric-num">{{ snapshot.washing_count }} / {{ snapshot.total_queue_count }}</span>
+        <span class="metric-lbl">Yuyulur / Gözləyir</span>
+      </div>
+      <div class="metric-col">
+        <span class="metric-num">{{ snapshot.effective_wait_minutes | wait_fmt }}</span>
+        <span class="metric-lbl">Təxmini boşalma</span>
+      </div>
+      <div class="metric-col">
+        <span class="metric-num">
+          {% if rating_stats.review_count > 0 %}
+            <span style="color:#facc15;">★</span> {{ "%.1f"|format(rating_stats.average_rating) }}
+          {% else %}
+            —
+          {% endif %}
+        </span>
+        <span class="metric-lbl">
+          {% if rating_stats.review_count > 0 %}{{ rating_stats.review_count }} təsdiqlənmiş rəy{% else %}Rəy yoxdur{% endif %}
+        </span>
       </div>
     </div>
   </div>
 
-  <div class="stats-row" style="margin-top: 16px;">
-    <div class="stat-box">
-      <span class="stat-label">Hazırda yuyulan / növbədə</span>
-      <span class="stat-value">{{ snapshot.washing_count }} yuyulur • {{ snapshot.total_queue_count }} gözləyir</span>
-    </div>
-    <div class="stat-box">
-      <span class="stat-label">Dinamik təxmini boşalma</span>
-      <span class="stat-value">{{ snapshot.effective_wait_minutes | wait_fmt }}</span>
-    </div>
-    <div class="stat-box">
-      <span class="stat-label">Təsdiqlənmiş reytinq</span>
-      <span class="stat-value">
-        {% if rating_stats.review_count > 0 %}
-          <span class="stars">★</span> {{ "%.1f"|format(rating_stats.average_rating) }} ({{ rating_stats.review_count }} rəy)
-        {% else %}
-          Hələ rəy yoxdur
-        {% endif %}
-      </span>
-    </div>
+  <div class="cw-contact-group">
+    <a href="{{ carwash.tel_url }}" class="btn btn-ghost btn-sm">
+      <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
+      </svg>
+      <span>{{ carwash.phone }}</span>
+    </a>
+    <a href="{{ carwash.whatsapp_url }}" target="_blank" rel="noopener" class="btn btn-ghost btn-sm">
+      <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>
+      </svg>
+      <span>WhatsApp</span>
+    </a>
   </div>
-</div>
+</section>
 
 <div class="two-col">
-  <!-- Sol sütun: Canlı Boks Sxemi + Tariflər + Rəylər -->
+  <!-- Sol sütun: Canlı Boks Sxemi, Xidmətlər və Rəylər -->
   <div>
     <section class="card">
-      <h2 class="card-title">Canlı Boks (Peron) Sxemi</h2>
-      <div class="legend">
-        <span class="legend-item"><span class="dot" style="background: var(--green);"></span> Yaşıl = Boş</span>
-        <span class="legend-item"><span class="dot" style="background: var(--red);"></span> Qırmızı = Maşın yuyulur</span>
-        <span class="legend-item"><span class="dot" style="background: var(--yellow);"></span> Sarı = Rezerv edilib</span>
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:16px;">
+        <h2 class="card-title" style="margin:0;">Canlı Boks (Peron) Sxemi</h2>
+        <div class="legend">
+          <span class="legend-item"><span class="dot" style="background: var(--green);"></span> Boş</span>
+          <span class="legend-item"><span class="dot" style="background: var(--red);"></span> Yuyulur</span>
+          <span class="legend-item"><span class="dot" style="background: var(--yellow);"></span> Rezerv</span>
+        </div>
       </div>
 
       <div class="bay-map-grid">
@@ -72,45 +82,47 @@
           <div class="bay-tile {{ b.visual_state }}" data-bay-id="{{ b.bay_id }}">
             <div class="bay-tile-head">
               <span class="bay-tile-title">{{ b.label }}</span>
-              <span class="badge badge-{{ b.visual_state|lower }}">{{ b.visual_label }}</span>
+              <span class="badge badge-{{ b.visual_state|lower }}">
+                <span class="dot"></span> {{ b.visual_label }}
+              </span>
             </div>
             <div class="bay-tile-info">
               {% if b.current_ticket_code %}
-                Bilet: <strong class="mono">{{ b.current_ticket_code }}</strong> ({{ b.current_plate }} • {{ b.current_vehicle }})
+                <span class="mono">{{ b.current_ticket_code }}</span> • {{ b.current_plate }} ({{ b.current_vehicle }})
               {% else %}
-                Hazırda dərhal qəbul üçün boşdur
+                Dərhal qəbul üçün boşdur
               {% endif %}
             </div>
-            <div class="bay-tile-info" style="margin-top: 4px;">
-              Növbədə: {{ b.waiting_count }} • Boşalma: {{ b.remaining_minutes | wait_fmt }}
+            <div class="bay-tile-sub">
+              Növbə: {{ b.waiting_count }} • Boşalma: {{ b.remaining_minutes | wait_fmt }}
             </div>
           </div>
         {% endfor %}
       </div>
-      <p style="margin: 12px 0 0; font-size: 0.82rem; color: var(--text-muted);">
-        İstənilən boksun üzərinə klikləyərək sağdakı rezervasiya formunda seçə bilərsiniz.
+      <p style="margin: 14px 0 0; font-size: 0.8rem; color: var(--text-muted);">
+        Boksun üzərinə klikləyərək sağdakı formada birbaşa seçə bilərsiniz.
       </p>
     </section>
 
     <section class="card section-gap">
-      <h2 class="card-title">Maşın Növünə Görə Tariflər</h2>
+      <h2 class="card-title">Xidmət Paketləri və Qiymətlər</h2>
       <div class="table-wrap">
         <table>
           <thead>
             <tr>
-              <th>Maşın növü</th>
+              <th>Kateqoriya</th>
               <th>Xidmət</th>
               <th>Müddət</th>
-              <th>Qiymət</th>
+              <th style="text-align:right;">Qiymət</th>
             </tr>
           </thead>
           <tbody>
             {% for svc in carwash.services %}
               <tr>
                 <td><strong>{{ svc.vehicle_type }}</strong></td>
-                <td>{{ svc.service_name }}</td>
-                <td>{{ svc.duration_minutes }} dəq</td>
-                <td style="color: #86efac; font-weight: 700;">{{ svc.price_azn }} AZN</td>
+                <td style="color: var(--text-secondary);">{{ svc.service_name }}</td>
+                <td style="color: var(--text-secondary);">{{ svc.duration_minutes }} dəq</td>
+                <td style="text-align:right; font-weight:650;">{{ svc.price_azn }} AZN</td>
               </tr>
             {% endfor %}
           </tbody>
@@ -122,39 +134,41 @@
       <h2 class="card-title">Təsdiqlənmiş Rəylər ({{ rating_stats.review_count }})</h2>
 
       {% if reviews %}
-        <div class="review-list" style="margin-bottom: 18px;">
+        <div class="review-list" style="margin-bottom: 20px;">
           {% for rev in reviews %}
             <div class="review-item">
               <div class="review-head">
-                <div>
+                <div style="display:flex; align-items:center; gap:8px;">
                   <strong>{{ rev.author_name }}</strong>
-                  <span class="badge badge-completed mono" style="margin-left: 6px;">{{ rev.ticket_code }}</span>
+                  <span class="mono" style="font-size:0.78rem; color:var(--text-muted);">{{ rev.ticket_code }}</span>
                 </div>
                 <span class="stars">{{ "★" * rev.rating }}{{ "☆" * (5 - rev.rating) }}</span>
               </div>
-              <p style="margin: 0; font-size: 0.9rem;">{{ rev.comment or "Şərh yazılmayıb." }}</p>
-              <div style="font-size: 0.76rem; color: var(--text-muted); margin-top: 6px;">
+              <p style="margin: 0; font-size: 0.89rem; color: var(--text-secondary);">{{ rev.comment or "Şərh yazılmayıb." }}</p>
+              <div style="font-size: 0.76rem; color: var(--text-muted); margin-top: 5px;">
                 {{ rev.created_at.strftime("%d.%m.%Y %H:%M") }}
               </div>
             </div>
           {% endfor %}
         </div>
       {% else %}
-        <p style="color: var(--text-muted); font-size: 0.9rem;">Bu avtoyuma üçün hələ rəy yazılmayıb.</p>
+        <p style="color: var(--text-muted); font-size: 0.89rem; margin-top: 0;">Hələ rəy yazılmayıb.</p>
       {% endif %}
 
-      <form method="post" action="/carwashes/{{ carwash.id }}/reviews" class="form-stack" style="padding-top: 14px; border-top: 1px solid var(--border);">
-        <h3 style="margin: 0; font-size: 0.96rem;">Tamamlanmış bilet ilə rəy yaz</h3>
-        <p style="margin: 0; font-size: 0.82rem; color: var(--text-muted);">
-          Saxta xalların qarşısını almaq üçün yalnız <strong>COMPLETED</strong> statuslu bilet kodu ilə (hər biletə 1 dəfə) rəy yazmaq olar.
-        </p>
+      <form method="post" action="/carwashes/{{ carwash.id }}/reviews" class="form-stack" style="padding-top: 18px; border-top: 1px solid var(--border);">
+        <div>
+          <h3 style="margin: 0 0 4px; font-size: 0.94rem;">Tamamlanmış bilet ilə rəy yaz</h3>
+          <p style="margin: 0; font-size: 0.8rem; color: var(--text-muted);">
+            Yalnız COMPLETED statuslu bilet kodu ilə (hər biletə 1 dəfə) qiymətləndirmə mümkündür.
+          </p>
+        </div>
         <div class="form-grid-2">
           <div class="field">
             <label for="rev_ticket_code">Bilet kodu</label>
-            <input id="rev_ticket_code" type="text" name="ticket_code" placeholder="Məs: YX-111" required />
+            <input id="rev_ticket_code" type="text" name="ticket_code" placeholder="YX-111" required />
           </div>
           <div class="field">
-            <label for="rev_rating">Qiymət (1–5 ulduz)</label>
+            <label for="rev_rating">Qiymət</label>
             <select id="rev_rating" name="rating" required>
               <option value="5">5 ulduz — Əla</option>
               <option value="4">4 ulduz — Yaxşı</option>
@@ -166,9 +180,11 @@
         </div>
         <div class="field">
           <label for="rev_comment">Qısa rəy</label>
-          <textarea id="rev_comment" name="comment" rows="2" placeholder="Yuma keyfiyyəti və gözləmə vaxtı haqqında..."></textarea>
+          <textarea id="rev_comment" name="comment" rows="2" placeholder="Yuma keyfiyyəti haqqında fikriniz..."></textarea>
         </div>
-        <button type="submit" class="btn">Rəyi göndər</button>
+        <div>
+          <button type="submit" class="btn btn-ghost">Rəyi göndər</button>
+        </div>
       </form>
     </section>
   </div>
@@ -178,12 +194,12 @@
     <h2 class="card-title">Onlayn Növbə Tut</h2>
     {% if carwash.status == 'CLOSED' %}
       <div class="alert alert-error" style="margin-bottom: 0;">
-        Bu avtoyuma hazırda müvəqqəti bağlıdır. Yalnız açıq və ya sıx məkanlarda rezervasiya etmək mümkündür.
+        Bu avtoyuma hazırda müvəqqəti bağlıdır.
       </div>
     {% else %}
       <form method="post" action="/carwashes/{{ carwash.id }}/book" class="form-stack">
         <div class="field">
-          <label for="bay_id">Boks seçimi</label>
+          <label for="bay_id">Boks</label>
           <select id="bay_id" name="bay_id" required>
             {% for b in snapshot.bays %}
               <option value="{{ b.bay_id }}">
@@ -208,19 +224,19 @@
           </select>
         </div>
 
-        <div class="estimate-box">
+        <div class="estimate-row">
           <div>
-            <span class="stat-label">Avtomatik hesablanan müddət</span>
-            <strong id="estimate-duration">-</strong>
+            <span class="metric-lbl" style="display:block;">Müddət</span>
+            <strong id="estimate-duration" style="font-size: 0.98rem;">-</strong>
           </div>
           <div style="text-align: right;">
-            <span class="stat-label">Xidmət haqqı</span>
+            <span class="metric-lbl" style="display:block;">Xidmət haqqı</span>
             <span id="estimate-price" class="estimate-price">-</span>
           </div>
         </div>
 
         <div class="field">
-          <label for="slot_time">Gəliş saatı (vaxt slotu)</label>
+          <label for="slot_time">Gəliş saatı</label>
           <input
             id="slot_time"
             type="datetime-local"
@@ -242,8 +258,8 @@
         </div>
 
         <div class="field">
-          <label for="driver_name">Sürücünün adı</label>
-          <input id="driver_name" type="text" name="driver_name" placeholder="Məs: Murad Quliyev" required />
+          <label for="driver_name">Ad və soyad</label>
+          <input id="driver_name" type="text" name="driver_name" placeholder="Murad Quliyev" required />
         </div>
 
         <div class="form-grid-2">
@@ -252,16 +268,16 @@
             <input id="driver_phone" type="tel" name="driver_phone" placeholder="+994501234567" required />
           </div>
           <div class="field">
-            <label for="plate_number">Dövlət nömrə nişanı</label>
+            <label for="plate_number">Dövlət nömrəsi</label>
             <input id="plate_number" type="text" name="plate_number" placeholder="90-AA-123" required />
           </div>
         </div>
 
-        <p style="margin: 0; font-size: 0.8rem; color: var(--text-muted);">
-          Qayda: Rezerv edilmiş saatdan 15 dəqiqə gecikdikdə bilet avtomatik <strong>NO_SHOW</strong> olur və boks növbəti maşına verilir.
+        <p style="margin: 0; font-size: 0.78rem; color: var(--text-muted);">
+          15 dəqiqədən çox gecikmə halında bilet avtomatik NO_SHOW olur və boks boşalır.
         </p>
 
-        <button type="submit" class="btn btn-primary" style="width: 100%;">Növbə tut və bilet kodu al</button>
+        <button type="submit" class="btn btn-primary" style="width: 100%; padding: 11px 16px;">Növbə tut və bilet al</button>
       </form>
     {% endif %}
   </aside>

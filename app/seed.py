@@ -23,8 +23,8 @@ def _standard_services(
 ) -> list[tuple[str, str, int, int]]:
     return [
         ("Sedan", "Standart Yuma (Çöl + Salon)", 25, sedan_price),
-        ("Sedan", "Kompleks Yuma + Mum", 40, sedan_price + 6),
         ("SUV", "SUV / Krossover Tam Yuma", 35, suv_price),
+        ("Kompleks", "Sedan / SUV Kompleks + Mum", 40, sedan_price + 7),
         ("Mikroavtobus", "Mikroavtobus / Miniven Yuma", 45, van_price),
     ]
 
